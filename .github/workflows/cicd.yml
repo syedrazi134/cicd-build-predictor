@@ -65,10 +65,23 @@ jobs:
     runs-on: ubuntu-latest
     needs: push                 # runs only after "push" succeeds
     steps:
+      - name: Normalize EC2 host
+        id: ec2-host
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          host="${EC2_HOST#tcp://}"
+          if [ -z "$host" ] || [[ "$host" == *"://"* || "$host" == */* ]]; then
+            echo "::error::EC2_HOST must be an IPv4 address or hostname, optionally prefixed with tcp://."
+            exit 1
+          fi
+          echo "::add-mask::$host"
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to AWS EC2 with Docker Compose
         uses: appleboy/ssh-action@v1
         with:
-          host: ${{ secrets.EC2_HOST }}
+          host: ${{ steps.ec2-host.outputs.host }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
