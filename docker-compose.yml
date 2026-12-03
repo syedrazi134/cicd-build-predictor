@@ -1,0 +1,11 @@
+# Part (b) - Docker Compose file
+services:
+  cicd-predictor:
+    # Image name used by Jenkins / GitHub Actions. IMAGE_TAG defaults to "latest".
+    image: ${DOCKERHUB_USER:-syedrazi}/cicd-build-predictor:${IMAGE_TAG:-latest}
+    build: .                      # lets "docker compose up --build" build locally too
+    container_name: cicd-build-predictor
+    volumes:
+      - ./test/input:/input/data  # host test samples  -> container input
+      - ./test/output:/output     # container results  -> host output folder
+    restart: "no"                 # run once, write predictions, exit

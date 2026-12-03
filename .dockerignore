@@ -1,0 +1,11 @@
+.git
+.github
+venv
+data
+test
+__pycache__
+*.md
+Jenkinsfile
+docker-compose.yml
+train_model.py
+ec2-setup.sh
